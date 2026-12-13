@@ -1,9 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { FilesetResolver, HandLandmarker } from "@mediapipe/tasks-vision";
 import "./App.css";
 import { FlyingSwordScene } from "./game/FlyingSwordScene";
 import { buildHandState } from "./game/gestureRules";
-import { EMPTY_HAND_STATE, type Gesture, type HandState } from "./game/types";
+import {
+  EMPTY_HAND_STATE,
+  type Formation,
+  type Gesture,
+  type HandState,
+} from "./game/types";
 
 // MediaPipe 官方定义的 21 个手部关键点连接关系
 const HAND_CONNECTIONS: [number, number][] = [
@@ -25,7 +36,55 @@ const GESTURE_LABELS: Record<Gesture, string> = {
   fist: "握拳",
   palm: "张掌",
   pinch: "捏合",
+  rock: "结印",
   unknown: "未识别",
+};
+
+const FORMATIONS: Array<{
+  id: Formation;
+  label: string;
+  title: string;
+  subtitle: string;
+}> = [
+  {
+    id: "dragon",
+    label: "游龙",
+    title: "游龙剑阵",
+    subtitle: "剑随指动 · 龙游于野",
+  },
+  {
+    id: "shield",
+    label: "护盾",
+    title: "护盾剑阵",
+    subtitle: "剑盾护体 · 万法不侵",
+  },
+  {
+    id: "lotus",
+    label: "莲花",
+    title: "莲花剑阵",
+    subtitle: "剑莲绽放 · 遮天蔽日",
+  },
+  {
+    id: "dageng",
+    label: "大庚",
+    title: "大庚剑阵",
+    subtitle: "万剑归宗 · 天劫将至",
+  },
+];
+
+const FORMATION_BY_GESTURE: Partial<Record<Gesture, Formation>> = {
+  sword: "dragon",
+  fist: "shield",
+  palm: "lotus",
+  rock: "dageng",
+  pinch: "dragon",
+};
+
+type DragState = {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  startPos: { x: number; y: number };
 };
 
 export default function App() {
@@ -37,13 +96,33 @@ export default function App() {
   const lastVideoTimeRef = useRef(-1);
   const fpsRef = useRef({ frames: 0, since: performance.now() });
 
+  const playAreaRef = useRef<HTMLDivElement>(null);
+  const pipRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<DragState | null>(null);
+
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
   const [fps, setFps] = useState(0);
   const [hasHand, setHasHand] = useState(false);
   const [gesture, setGesture] = useState<Gesture>("unknown");
+  const [pipPos, setPipPos] = useState<{ x: number; y: number } | null>(null);
+  const [formation, setFormation] = useState<Formation>("lotus");
+
   const handStateRef = useRef<HandState>({ ...EMPTY_HAND_STATE });
+  const formationRef = useRef<Formation>("lotus");
   const lastGestureRef = useRef<Gesture>("unknown");
+  const pendingGestureRef = useRef<{ gesture: Gesture; since: number }>({
+    gesture: "unknown",
+    since: 0,
+  });
+  const lastAutoGestureRef = useRef<Gesture>("unknown");
+
+  useEffect(() => {
+    formationRef.current = formation;
+  }, [formation]);
+
+  const currentFormation =
+    FORMATIONS.find((item) => item.id === formation) ?? FORMATIONS[0];
 
   const stop = useCallback(() => {
     cancelAnimationFrame(rafRef.current);
@@ -85,7 +164,7 @@ export default function App() {
 
     ctx.lineCap = "round";
     ctx.lineWidth = 3;
-    ctx.strokeStyle = "rgba(34, 211, 238, 0.85)";
+    ctx.strokeStyle = "rgba(57, 255, 154, 0.85)";
     for (const [a, b] of HAND_CONNECTIONS) {
       ctx.beginPath();
       ctx.moveTo(points[a].x, points[a].y);
@@ -97,11 +176,11 @@ export default function App() {
       const isTip = FINGER_TIPS.has(i);
       ctx.beginPath();
       ctx.arc(points[i].x, points[i].y, isTip ? 6 : 3.5, 0, Math.PI * 2);
-      ctx.fillStyle = isTip ? "#fbbf24" : "#22d3ee";
+      ctx.fillStyle = isTip ? "#ffd54a" : "#39ff9a";
       ctx.fill();
     }
 
-    // 食指指尖（8 号点）画高亮圈，后面飞剑就跟这个点
+    // 食指指尖（8 号点）画高亮圈
     ctx.beginPath();
     ctx.arc(points[8].x, points[8].y, 14, 0, Math.PI * 2);
     ctx.strokeStyle = "rgba(251, 191, 36, 0.9)";
@@ -198,9 +277,31 @@ export default function App() {
               lastGestureRef.current = state.gesture;
               setGesture(state.gesture);
             }
+
+            // 0.25 秒防抖后按手势切换剑阵（参考原版逻辑）
+            const now = performance.now();
+            const pending = pendingGestureRef.current;
+            if (state.gesture !== pending.gesture) {
+              pendingGestureRef.current = {
+                gesture: state.gesture,
+                since: now,
+              };
+            } else if (
+              now - pending.since > 250 &&
+              state.gesture !== lastAutoGestureRef.current
+            ) {
+              const mapped = FORMATION_BY_GESTURE[state.gesture];
+              if (mapped) {
+                lastAutoGestureRef.current = state.gesture;
+                setFormation(mapped);
+              }
+            }
+
             draw(hand);
           } else {
             handStateRef.current = { ...EMPTY_HAND_STATE };
+            pendingGestureRef.current = { gesture: "unknown", since: 0 };
+            lastAutoGestureRef.current = "unknown";
             if (lastGestureRef.current !== "unknown") {
               lastGestureRef.current = "unknown";
               setGesture("unknown");
@@ -222,6 +323,73 @@ export default function App() {
     }
   }, [draw, status, stop]);
 
+  // 窗口缩放时把摄像头小窗拉回场景内
+  useEffect(() => {
+    const handleResize = () => {
+      const area = playAreaRef.current;
+      const pip = pipRef.current;
+      if (!area || !pip || !pipPos) return;
+      const maxX = Math.max(8, area.clientWidth - pip.offsetWidth - 8);
+      const maxY = Math.max(8, area.clientHeight - pip.offsetHeight - 8);
+      if (pipPos.x > maxX || pipPos.y > maxY) {
+        setPipPos({
+          x: Math.min(pipPos.x, maxX),
+          y: Math.min(pipPos.y, maxY),
+        });
+      }
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [pipPos]);
+
+  const onPipPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const area = playAreaRef.current;
+    const pip = pipRef.current;
+    if (!area || !pip) return;
+
+    const pipRect = pip.getBoundingClientRect();
+    const areaRect = area.getBoundingClientRect();
+    const startPos = {
+      x: pipRect.left - areaRect.left,
+      y: pipRect.top - areaRect.top,
+    };
+    setPipPos(startPos);
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startPos,
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const onPipPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    const area = playAreaRef.current;
+    const pip = pipRef.current;
+    if (!drag || drag.pointerId !== event.pointerId || !area || !pip) return;
+
+    const maxX = Math.max(8, area.clientWidth - pip.offsetWidth - 8);
+    const maxY = Math.max(8, area.clientHeight - pip.offsetHeight - 8);
+    const x = Math.min(
+      Math.max(8, drag.startPos.x + event.clientX - drag.startX),
+      maxX,
+    );
+    const y = Math.min(
+      Math.max(8, drag.startPos.y + event.clientY - drag.startY),
+      maxY,
+    );
+    setPipPos({ x, y });
+  };
+
+  const onPipPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (dragRef.current?.pointerId !== event.pointerId) return;
+    dragRef.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+
   const running = status === "running";
 
   return (
@@ -231,46 +399,113 @@ export default function App() {
           <span className="brand-mark">剑</span>
           <div>
             <h1>flyingsword</h1>
-            <p className="subtitle">手势飞剑 · 手部关键点实时预览</p>
+            <p className="subtitle">手势飞剑 · 四象剑阵演示</p>
           </div>
         </div>
         <p className="hint-line">
-          MediaPipe Hands · 21 landmarks · 画面只在本地处理，不上传
+          MediaPipe Hands · 摄像头画面仅在本地处理，不上传
         </p>
       </header>
 
       <main className="stage">
-        <div className="video-frame">
-          <video ref={videoRef} className="video" playsInline muted />
-          <canvas ref={canvasRef} className="overlay" />
-          <FlyingSwordScene handState={handStateRef} />
+        <div className="play-area" ref={playAreaRef}>
+          <div className="game-frame">
+            <FlyingSwordScene
+              handState={handStateRef}
+              formation={formationRef}
+            />
 
-          {status !== "running" && (
-            <div className="placeholder">
-              {status === "idle" && (
-                <>
-                  <p className="placeholder-title">准备就绪</p>
-                  <p>点击下方按钮启动摄像头，把手放进画面里</p>
-                </>
-              )}
-              {status === "starting" && (
-                <>
-                  <p className="placeholder-title">正在启动…</p>
-                  <p>首次加载模型需要几秒钟</p>
-                </>
-              )}
-              {status === "error" && (
-                <>
-                  <p className="placeholder-title error-title">启动失败</p>
-                  <p className="error-message">{error}</p>
-                  <p className="error-tip">
-                    请确认已允许摄像头权限，并通过 localhost 或 HTTPS 访问；
-                    模型文件位于 public/models/hand_landmarker.task。
-                  </p>
-                </>
+            <div className="formation-tabs">
+              {FORMATIONS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`formation-tab ${
+                    formation === item.id ? "active" : ""
+                  }`}
+                  onClick={() => setFormation(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="scene-title">
+              <div className="scene-title-main">{currentFormation.title}</div>
+              <div className="scene-title-sub">
+                {currentFormation.subtitle}
+              </div>
+            </div>
+
+            {status !== "running" && (
+              <div className="placeholder">
+                {status === "idle" && (
+                  <>
+                    <p className="placeholder-title">四象剑阵</p>
+                    <p>
+                      启动摄像头：剑指=游龙，握拳=护盾，张掌=莲花，结印=大庚；也可点击左上角手动切换。
+                    </p>
+                  </>
+                )}
+                {status === "starting" && (
+                  <>
+                    <p className="placeholder-title">正在启动…</p>
+                    <p>首次加载模型需要几秒钟</p>
+                  </>
+                )}
+                {status === "error" && (
+                  <>
+                    <p className="placeholder-title error-title">启动失败</p>
+                    <p className="error-message">{error}</p>
+                    <p className="error-tip">
+                      请确认已允许摄像头权限，并通过 localhost 或 HTTPS 访问；
+                      模型文件位于 public/models/hand_landmarker.task。
+                    </p>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div
+            ref={pipRef}
+            className="camera-pip"
+            style={
+              pipPos
+                ? {
+                    left: pipPos.x,
+                    top: pipPos.y,
+                    right: "auto",
+                    bottom: "auto",
+                  }
+                : undefined
+            }
+          >
+            <div
+              className="pip-header"
+              onPointerDown={onPipPointerDown}
+              onPointerMove={onPipPointerMove}
+              onPointerUp={onPipPointerUp}
+              onPointerCancel={onPipPointerUp}
+            >
+              <span className={`pip-dot ${running ? "pip-dot-on" : ""}`} />
+              <span>摄像头</span>
+              <span className="pip-drag">拖动</span>
+            </div>
+            <div className="pip-body">
+              <video ref={videoRef} className="pip-video" playsInline muted />
+              <canvas ref={canvasRef} className="pip-overlay" />
+              {status !== "running" && (
+                <div className="pip-placeholder">
+                  {status === "starting"
+                    ? "启动中…"
+                    : status === "error"
+                      ? "未连接"
+                      : "未启动"}
+                </div>
               )}
             </div>
-          )}
+          </div>
         </div>
 
         <div className="toolbar">
@@ -304,7 +539,8 @@ export default function App() {
         </div>
 
         <p className="footnote">
-          规则版 MVP：飞剑跟随食指指尖，握拳收剑；下一步接入训练好的手势分类器。
+          规则版手势映射：剑指 / 握拳 / 张掌 / 结印 分别对应游龙 / 护盾 / 莲花 / 大庚。
+          摄像头小窗可拖动，后续接入训练好的手势分类器。
         </p>
       </main>
     </div>

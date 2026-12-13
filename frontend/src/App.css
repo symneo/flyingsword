@@ -1,16 +1,16 @@
 .app {
-  width: min(1080px, 100%);
+  width: min(1160px, 100%);
   margin: 0 auto;
-  padding: 40px 24px 56px;
+  padding: 32px 24px 48px;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 20px;
 }
 
 .hero {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .brand {
@@ -28,8 +28,8 @@
   font-size: 26px;
   font-weight: 700;
   color: #04121a;
-  background: linear-gradient(135deg, #22d3ee, #a5f3fc);
-  box-shadow: 0 0 30px rgba(34, 211, 238, 0.35);
+  background: linear-gradient(135deg, #34f5a8, #c8ffe6);
+  box-shadow: 0 0 30px rgba(52, 245, 168, 0.35);
 }
 
 .brand h1 {
@@ -54,42 +54,31 @@
 .stage {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
-.video-frame {
+.play-area {
+  position: relative;
+  width: 100%;
+}
+
+.game-frame {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  background: radial-gradient(circle at 50% 40%, #0b1b26, #04070c 70%);
-  border: 1px solid rgba(34, 211, 238, 0.25);
+  background: #000;
+  border: 1px solid rgba(52, 245, 168, 0.22);
   border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
-}
-
-.video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  /* 自拍视角：画面水平翻转 */
-  transform: scaleX(-1);
-}
-
-.overlay {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
+  box-shadow:
+    0 24px 80px rgba(0, 0, 0, 0.5),
+    inset 0 0 120px rgba(52, 245, 168, 0.05);
 }
 
 .sword-layer {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 1;
   pointer-events: none;
 }
 
@@ -105,7 +94,7 @@
   padding: 24px;
   text-align: center;
   color: #b9d7e3;
-  background: rgba(4, 7, 12, 0.62);
+  background: rgba(0, 0, 0, 0.72);
   backdrop-filter: blur(3px);
 }
 
@@ -136,6 +125,88 @@
   color: #8fb3c4;
 }
 
+/* 可拖动的摄像头小窗 */
+.camera-pip {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 5;
+  width: 240px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #05070d;
+  border: 1px solid rgba(52, 245, 168, 0.35);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7);
+  user-select: none;
+}
+
+.pip-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  font-size: 11px;
+  color: #9fc7d4;
+  background: rgba(8, 20, 28, 0.92);
+  cursor: grab;
+  touch-action: none;
+}
+
+.pip-header:active {
+  cursor: grabbing;
+}
+
+.pip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #47616d;
+  transition: background 0.2s;
+}
+
+.pip-dot-on {
+  background: #34f5a8;
+  box-shadow: 0 0 8px rgba(52, 245, 168, 0.8);
+}
+
+.pip-drag {
+  margin-left: auto;
+  opacity: 0.55;
+}
+
+.pip-body {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+.pip-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* 自拍视角 */
+  transform: scaleX(-1);
+}
+
+.pip-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pip-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: #8fb3c4;
+  background: rgba(0, 0, 0, 0.65);
+}
+
 .toolbar {
   display: flex;
   align-items: center;
@@ -160,9 +231,9 @@
 }
 
 .badge-on {
-  color: #22d3ee;
-  border-color: rgba(34, 211, 238, 0.5);
-  background: rgba(34, 211, 238, 0.12);
+  color: #34f5a8;
+  border-color: rgba(52, 245, 168, 0.5);
+  background: rgba(52, 245, 168, 0.12);
 }
 
 .button {
@@ -173,14 +244,14 @@
   font-weight: 600;
   cursor: pointer;
   color: #04121a;
-  background: linear-gradient(135deg, #22d3ee, #67e8f9);
-  box-shadow: 0 8px 24px rgba(34, 211, 238, 0.3);
+  background: linear-gradient(135deg, #34f5a8, #7dffc4);
+  box-shadow: 0 8px 24px rgba(52, 245, 168, 0.3);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .button:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 12px 30px rgba(34, 211, 238, 0.4);
+  box-shadow: 0 12px 30px rgba(52, 245, 168, 0.4);
 }
 
 .button:disabled {
@@ -200,13 +271,80 @@
   color: #5f7f8f;
 }
 
-@media (max-width: 640px) {
+.formation-tabs {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 4;
+  display: flex;
+  gap: 6px;
+}
+
+.formation-tab {
+  border: 1px solid rgba(52, 245, 168, 0.3);
+  background: rgba(0, 0, 0, 0.55);
+  color: #8fb3a4;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.formation-tab:hover {
+  color: #d8ffe9;
+  border-color: rgba(52, 245, 168, 0.6);
+}
+
+.formation-tab.active {
+  color: #03120b;
+  background: linear-gradient(135deg, #34f5a8, #7dffc4);
+  border-color: transparent;
+  box-shadow: 0 0 16px rgba(52, 245, 168, 0.4);
+}
+
+.scene-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  z-index: 4;
+  text-align: center;
+  pointer-events: none;
+}
+
+.scene-title-main {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #43ffa5;
+  text-shadow: 0 0 18px rgba(67, 255, 165, 0.65);
+}
+
+.scene-title-sub {
+  margin-top: 4px;
+  font-size: 12px;
+  letter-spacing: 0.25em;
+  color: #7fbfa4;
+}
+
+@media (max-width: 720px) {
   .app {
-    padding: 24px 14px 40px;
+    padding: 20px 12px 32px;
   }
 
   .brand h1 {
     font-size: 24px;
+  }
+
+  .camera-pip {
+    width: 168px;
+    right: 10px;
+    bottom: 10px;
   }
 
   .toolbar {
@@ -216,5 +354,18 @@
 
   .button {
     width: 100%;
+  }
+
+  .formation-tabs {
+    top: 10px;
+    left: 10px;
+  }
+
+  .scene-title-main {
+    font-size: 20px;
+  }
+
+  .scene-title-sub {
+    font-size: 10px;
   }
 }

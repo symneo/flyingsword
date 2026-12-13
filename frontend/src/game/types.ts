@@ -1,4 +1,13 @@
-export type Gesture = "sword" | "fist" | "palm" | "pinch" | "unknown";
+export type Gesture =
+  | "sword"
+  | "fist"
+  | "palm"
+  | "pinch"
+  | "rock"
+  | "unknown";
+
+export type Formation = "dragon" | "shield" | "lotus" | "dageng";
+export type FormationRef = { current: Formation };
 
 export type HandState = {
   present: boolean;

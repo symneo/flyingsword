@@ -20,14 +20,20 @@ export function buildHandState(hand: Point[]): HandState {
   );
 
   let gesture: Gesture = "unknown";
-  if (pinch < 0.45) {
-    gesture = "pinch";
-  } else if (!extended.some(Boolean)) {
+  if (!extended.some(Boolean)) {
     gesture = "fist";
+  } else if (extended[0] && extended[3] && !extended[1] && !extended[2]) {
+    // 食指 + 小指伸出：结印 / 大庚剑阵
+    gesture = "rock";
   } else if (extended[0] && extended[1] && !extended[2] && !extended[3]) {
     gesture = "sword";
   } else if (extended.every(Boolean)) {
     gesture = "palm";
+  } else if (pinch < 0.45) {
+    gesture = "pinch";
+  } else if (extended[0] && !extended[1] && !extended[2] && !extended[3]) {
+    // 单指 / 手枪手势也归为御剑
+    gesture = "sword";
   }
 
   const center = hand.reduce(
