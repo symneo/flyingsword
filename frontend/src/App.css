@@ -265,6 +265,82 @@
   box-shadow: 0 8px 24px rgba(251, 113, 133, 0.25);
 }
 
+.capture {
+  padding: 16px 18px;
+  border: 1px solid rgba(52, 245, 168, 0.25);
+  border-radius: 14px;
+  background: #08141c;
+  color: #a6c4d1;
+  font-size: 14px;
+}
+
+.capture-heading, .capture-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.capture-heading {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+.capture h2 {
+  margin: 0;
+  font-size: 17px;
+  color: #e7f9ff;
+}
+
+.capture .recording {
+  color: #fda4af;
+}
+
+.capture-controls {
+  align-items: end;
+  margin-top: 14px;
+}
+
+.capture label {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 150px;
+  min-width: 0;
+}
+
+.capture input, .capture select, .clear-clip {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  background: #040c13;
+  color: #e7f9ff;
+  border: 1px solid #345561;
+  border-radius: 10px;
+  font: inherit;
+}
+
+.capture .button {
+  height: 44px;
+  padding-block: 0;
+}
+
+.clear-clip {
+  width: auto;
+  cursor: pointer;
+}
+
+.capture .button:disabled {
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.capture p {
+  margin: 12px 0 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
 .footnote {
   margin: 0;
   font-size: 13px;
