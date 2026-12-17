@@ -9,6 +9,7 @@ import { FilesetResolver, HandLandmarker } from "@mediapipe/tasks-vision";
 import "./App.css";
 import { FlyingSwordScene } from "./game/FlyingSwordScene";
 import { buildHandState } from "./game/gestureRules";
+import { CapturePanel, type CaptureHandle } from "./CapturePanel";
 import {
   EMPTY_HAND_STATE,
   type Formation,
@@ -94,7 +95,8 @@ export default function App() {
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef(0);
   const lastVideoTimeRef = useRef(-1);
-  const fpsRef = useRef({ frames: 0, since: performance.now() });
+  const fpsRef = useRef({ frames: 0, since: 0 });
+  const captureRef = useRef<CaptureHandle>(null);
 
   const playAreaRef = useRef<HTMLDivElement>(null);
   const pipRef = useRef<HTMLDivElement>(null);
@@ -125,6 +127,7 @@ export default function App() {
     FORMATIONS.find((item) => item.id === formation) ?? FORMATIONS[0];
 
   const stop = useCallback(() => {
+    captureRef.current?.finish();
     cancelAnimationFrame(rafRef.current);
     landmarkerRef.current?.close();
     landmarkerRef.current = null;
@@ -139,6 +142,8 @@ export default function App() {
     lastVideoTimeRef.current = -1;
     handStateRef.current = { ...EMPTY_HAND_STATE };
     lastGestureRef.current = "unknown";
+    pendingGestureRef.current = { gesture: "unknown", since: 0 };
+    lastAutoGestureRef.current = "unknown";
     setStatus("idle");
     setFps(0);
     setHasHand(false);
@@ -245,6 +250,12 @@ export default function App() {
         });
       }
       landmarkerRef.current = landmarker;
+      const track = stream.getVideoTracks()[0];
+      track.addEventListener("ended", stop, { once: true });
+      if (track.readyState === "ended") {
+        stop();
+        return;
+      }
 
       fpsRef.current = { frames: 0, since: performance.now() };
       setStatus("running");
@@ -266,11 +277,20 @@ export default function App() {
         // 视频有新帧时才做检测，避免同一帧重复推理
         if (v.currentTime !== lastVideoTimeRef.current) {
           lastVideoTimeRef.current = v.currentTime;
-          const result = lm.detectForVideo(v, now);
+          let result;
+          try {
+            result = lm.detectForVideo(v, now);
+          } catch (error) {
+            stop();
+            setStatus("error");
+            setError(error instanceof Error ? error.message : String(error));
+            return;
+          }
           const hand = result.landmarks?.[0];
           setHasHand(Boolean(hand));
 
           if (hand) {
+            captureRef.current?.record(hand, now);
             const state = buildHandState(hand);
             handStateRef.current = state;
             if (state.gesture !== lastGestureRef.current) {
@@ -279,7 +299,6 @@ export default function App() {
             }
 
             // 0.25 秒防抖后按手势切换剑阵（参考原版逻辑）
-            const now = performance.now();
             const pending = pendingGestureRef.current;
             if (state.gesture !== pending.gesture) {
               pendingGestureRef.current = {
@@ -455,7 +474,7 @@ export default function App() {
                 )}
                 {status === "error" && (
                   <>
-                    <p className="placeholder-title error-title">启动失败</p>
+                    <p className="placeholder-title error-title">摄像头或手部检测异常</p>
                     <p className="error-message">{error}</p>
                     <p className="error-tip">
                       请确认已允许摄像头权限，并通过 localhost 或 HTTPS 访问；
@@ -537,6 +556,8 @@ export default function App() {
             </button>
           )}
         </div>
+
+        <CapturePanel ref={captureRef} running={running} hasHand={hasHand} />
 
         <p className="footnote">
           规则版手势映射：剑指 / 握拳 / 张掌 / 结印 分别对应游龙 / 护盾 / 莲花 / 大庚。
