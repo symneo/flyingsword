@@ -1,0 +1,8 @@
+# Keep line endings stable across platforms. The dataset manifest stores
+# SHA-256 hashes of the JSONL files, so they must stay LF on every checkout.
+.gitattributes text eol=lf
+*.jsonl text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.pdf binary
+*.png binary

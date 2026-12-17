@@ -1,4 +1,4 @@
-# 第三方代码与许可证
+# 第三方代码、数据与许可证
 
 ## 1. TheSwordArray（原版）
 
@@ -63,7 +63,29 @@ SOFTWARE.
 - 当前仓库中的模型文件通过 npm 包 `expo-vision-camera-v4-mediapipe@1.4.0` 的静态资源获取；
   该包装声明 MIT，模型本身为 Google MediaPipe 官方资产。
 
-## 3. 其他依赖
+## 3. HaGRIDv2 手势数据集
+
+- 数据集：HaGRIDv2 — HAnd Gesture Recognition Image Dataset
+- 项目地址：https://github.com/hukenovs/hagrid
+- 论文：
+  - A. Nuzhdin, A. Nagaev, A. Sautin, A. Kapitanov, K. Kvanchiani.
+    *HaGRIDv2: 1M Images for Static and Dynamic Hand Gesture Recognition*,
+    arXiv:2412.01508, 2024.
+  - A. Kapitanov, K. Kvanchiani, A. Nagaev, R. Kraynov, A. Makhliarchuk.
+    *HaGRID — HAnd Gesture Recognition Image Dataset*. WACV 2024.
+- 许可：HaGRID Public License（Public license with attribution and conditions
+  reserved，一种 CC BY-SA 4.0 的变体）
+- 许可全文：https://github.com/hukenovs/hagrid/blob/master/license/en_us.pdf
+  （本仓库副本：`data/hagridv2_gestures/LICENSE_HaGRIDv2_en.pdf`）
+
+本仓库的 `data/hagridv2_gestures/` 是 HaGRIDv2 的衍生数据集：从官方
+`annotations_with_landmarks` 标注中抽取四类手势的 21 点手部关键点，并按官方
+`user_id` 划分进行平衡抽样。修改内容、抽样参数与完整署名见
+`data/hagridv2_gestures/NOTICE.md` 和 `data/hagridv2_gestures/manifest.json`。
+本仓库不包含 HaGRIDv2 的原始图片。该目录的数据按其自身许可发布，不适用仓库
+代码的 MIT 许可。
+
+## 4. 其他依赖
 
 - Three.js：MIT
 - React / React DOM：MIT

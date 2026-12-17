@@ -1,0 +1,285 @@
+{
+  "name": "flyingsword-haGRIDv2-4gesture-landmarks",
+  "version": "1.0.0",
+  "description": "Balanced, landmark-only subset of HaGRIDv2 for the four flyingsword formations: sword (剑指), fist (握拳), palm (张掌), rock (结印).",
+  "generated_at_utc": "2026-12-17T16:01:11+00:00",
+  "labels": {
+    "sword": {
+      "zh": "剑指",
+      "description": "食指与中指伸展（V 手势）",
+      "source_labels": [
+        "peace",
+        "peace_inverted",
+        "two_up",
+        "two_up_inverted"
+      ]
+    },
+    "fist": {
+      "zh": "握拳",
+      "description": "四指握拳",
+      "source_labels": [
+        "fist"
+      ]
+    },
+    "palm": {
+      "zh": "张掌",
+      "description": "张开手掌",
+      "source_labels": [
+        "palm",
+        "stop",
+        "stop_inverted"
+      ]
+    },
+    "rock": {
+      "zh": "结印",
+      "description": "食指与小指伸展（rock sign）",
+      "source_labels": [
+        "rock"
+      ]
+    }
+  },
+  "label_order": [
+    "sword",
+    "fist",
+    "palm",
+    "rock"
+  ],
+  "landmarks": {
+    "count": 21,
+    "dimensions": 2,
+    "order": [
+      "wrist",
+      "thumb_cmc",
+      "thumb_mcp",
+      "thumb_ip",
+      "thumb_tip",
+      "index_mcp",
+      "index_pip",
+      "index_dip",
+      "index_tip",
+      "middle_mcp",
+      "middle_pip",
+      "middle_dip",
+      "middle_tip",
+      "ring_mcp",
+      "ring_pip",
+      "ring_dip",
+      "ring_tip",
+      "pinky_mcp",
+      "pinky_pip",
+      "pinky_dip",
+      "pinky_tip"
+    ],
+    "coordinate_system": "MediaPipe normalized image coordinates: x,y in [0,1], origin at the top-left of the original HaGRID image, y down. Landmarks are NOT wrist-centered or scale-normalized.",
+    "notes": "Each sample is a single static frame (one HaGRIDv2 image). No z coordinate, handedness, image, bbox, or demographic metadata is included."
+  },
+  "splits": {
+    "train": {
+      "file": "train.jsonl",
+      "samples": 8000,
+      "per_class": {
+        "sword": 2000,
+        "fist": 2000,
+        "palm": 2000,
+        "rock": 2000
+      },
+      "source_labels_per_class": {
+        "sword": {
+          "peace": 500,
+          "peace_inverted": 500,
+          "two_up": 500,
+          "two_up_inverted": 500
+        },
+        "fist": {
+          "fist": 2000
+        },
+        "palm": {
+          "palm": 667,
+          "stop": 667,
+          "stop_inverted": 666
+        },
+        "rock": {
+          "rock": 2000
+        }
+      },
+      "source_label_totals": {
+        "peace": 500,
+        "peace_inverted": 500,
+        "two_up": 500,
+        "two_up_inverted": 500,
+        "fist": 2000,
+        "palm": 667,
+        "stop": 667,
+        "stop_inverted": 666,
+        "rock": 2000
+      },
+      "unique_users": 3852,
+      "unique_images": 8000,
+      "sha256": "f71674448bd29bdb1937f6e83abbc2ad452a2891e3eb72d28a2696f2d1d6840e",
+      "bytes": 5091998
+    },
+    "val": {
+      "file": "val.jsonl",
+      "samples": 1600,
+      "per_class": {
+        "sword": 400,
+        "fist": 400,
+        "palm": 400,
+        "rock": 400
+      },
+      "source_labels_per_class": {
+        "sword": {
+          "peace": 100,
+          "peace_inverted": 100,
+          "two_up": 100,
+          "two_up_inverted": 100
+        },
+        "fist": {
+          "fist": 400
+        },
+        "palm": {
+          "palm": 134,
+          "stop": 133,
+          "stop_inverted": 133
+        },
+        "rock": {
+          "rock": 400
+        }
+      },
+      "source_label_totals": {
+        "peace": 100,
+        "peace_inverted": 100,
+        "two_up": 100,
+        "two_up_inverted": 100,
+        "fist": 400,
+        "palm": 134,
+        "stop": 133,
+        "stop_inverted": 133,
+        "rock": 400
+      },
+      "unique_users": 393,
+      "unique_images": 1600,
+      "sha256": "b07d871cfb15076ae85c10d8fb35034955b717b53e4dcc8eaf30758507ec6db3",
+      "bytes": 1009794
+    },
+    "test": {
+      "file": "test.jsonl",
+      "samples": 1600,
+      "per_class": {
+        "sword": 400,
+        "fist": 400,
+        "palm": 400,
+        "rock": 400
+      },
+      "source_labels_per_class": {
+        "sword": {
+          "peace": 100,
+          "peace_inverted": 100,
+          "two_up": 100,
+          "two_up_inverted": 100
+        },
+        "fist": {
+          "fist": 400
+        },
+        "palm": {
+          "palm": 134,
+          "stop": 133,
+          "stop_inverted": 133
+        },
+        "rock": {
+          "rock": 400
+        }
+      },
+      "source_label_totals": {
+        "peace": 100,
+        "peace_inverted": 100,
+        "two_up": 100,
+        "two_up_inverted": 100,
+        "fist": 400,
+        "palm": 134,
+        "stop": 133,
+        "stop_inverted": 133,
+        "rock": 400
+      },
+      "unique_users": 611,
+      "unique_images": 1600,
+      "sha256": "c537cec4102fdb75f0967f2d06951dc7874e56cc2f4e618272690b9ebe267291",
+      "bytes": 1013726
+    }
+  },
+  "totals": {
+    "samples": 11200,
+    "per_class": {
+      "sword": 2800,
+      "fist": 2800,
+      "palm": 2800,
+      "rock": 2800
+    }
+  },
+  "sampling": {
+    "seed": 20261217,
+    "per_split_per_class": {
+      "train": 2000,
+      "val": 400,
+      "test": 400
+    },
+    "source_balance": "Within each class and split, equal quotas per source label (remainder to the first labels in the list).",
+    "filters": {
+      "single_hand_only": true,
+      "single_label_only": true,
+      "allowed_coordinate_margin": 0.05,
+      "min_wrist_middle_mcp_distance": 0.01,
+      "finite_2d_landmarks": true
+    },
+    "official_split_preserved": true
+  },
+  "source": {
+    "dataset": "HaGRIDv2",
+    "repository": "https://github.com/hukenovs/hagrid",
+    "annotation_archive_url": "https://rndml-team-cv.obs.ru-moscow-1.hc.sbercloud.ru/datasets/hagrid_v2/annotations_with_landmarks/annotations.zip",
+    "annotation_entry_pattern": "annotations/{split}/{source_label}.json",
+    "annotation_archive_note": "Official annotations_with_landmarks ZIP; this repository does not redistribute the source images.",
+    "license": {
+      "name": "HaGRID Public License (attribution + conditions reserved; variant of CC BY-SA 4.0)",
+      "url": "https://github.com/hukenovs/hagrid/blob/master/license/en_us.pdf",
+      "local_file": "LICENSE_HaGRIDv2_en.pdf",
+      "license_ref": "LicenseRef-HaGRIDv2"
+    },
+    "authors": [
+      "Alexander Kapitanov",
+      "Andrey Makhlyarchuk",
+      "Karina Kvanchiani",
+      "Aleksandr Nagaev",
+      "Roman Kraynov",
+      "Anton Nuzhdin"
+    ],
+    "citation": [
+      "@misc{nuzhdin2024hagridv21mimagesstatic, title={HaGRIDv2: 1M Images for Static and Dynamic Hand Gesture Recognition}, author={Anton Nuzhdin and Alexander Nagaev and Alexander Sautin and Alexander Kapitanov and Karina Kvanchiani}, year={2024}, eprint={2412.01508}, archivePrefix={arXiv}, primaryClass={cs.CV}, url={https://arxiv.org/abs/2412.01508}}",
+      "@InProceedings{Kapitanov_2024_WACV, author={Kapitanov, Alexander and Kvanchiani, Karina and Nagaev, Alexander and Kraynov, Roman and Makhliarchuk, Andrei}, title={HaGRID -- HAnd Gesture Recognition Image Dataset}, booktitle={Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)}, year={2024}}"
+    ]
+  },
+  "license_notice": "This curated landmark subset is an Adapted Material of HaGRIDv2 and is provided under the same HaGRID Public License. Keep the attribution and license notice when redistributing or modifying it.",
+  "validation": {
+    "balanced_classes": true,
+    "subject_disjoint_splits": true,
+    "subject_overlap_counts": {
+      "train_vs_val": 0,
+      "train_vs_test": 0,
+      "val_vs_test": 0
+    },
+    "duplicate_image_ids": 0,
+    "serialized_landmark_shape": "21x2"
+  },
+  "builder": {
+    "script": "scripts/build_hagrid_gesture_dataset.py",
+    "command": "python scripts/build_hagrid_gesture_dataset.py --out data/hagridv2_gestures --train-per-class 2000 --val-per-class 400 --test-per-class 400 --seed 20261217"
+  },
+  "limitations": [
+    "Source data are static images, not continuous webcam video; each sample is one frame.",
+    "Only 2D (x,y) landmarks are available; the frontend also produces z, which is not used here.",
+    "HaGRIDv2's landmark annotations were produced automatically and may contain noisy hands.",
+    "The four classes follow HaGRIDv2 gesture conventions; 'rock' is the index+pinky sign used as 结印 in the game.",
+    "No rejection/unknown class is included.",
+    "Subject split isolation is inherited from HaGRIDv2; webcam domain shift is still possible."
+  ]
+}
