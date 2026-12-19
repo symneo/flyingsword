@@ -12,10 +12,36 @@
 - [x] 莲花三层剑轮 + 程序化法阵光晕；护盾 1.5 倍；速度/转向/分离力物理；相机自动缩放
 - [x] 星空/灵气粒子、大庚法阵与雷电、Bloom 泛光
 - [x] 手势 0.25 秒防抖切换剑阵（剑指 / 握拳 / 张掌 / 结印），也可点击左上角手动切换
-- [ ] 数据采集模式与手势数据集
+- [x] 数据采集模式（CapturePanel：录制 21 点关键点片段并按标签导出 JSON）
+- [x] 手势数据集：HaGRIDv2 四类 21 点关键点子集（11200 条，按受试者划分，见 `data/hagridv2_gestures/`）
 - [ ] 手势分类模型训练（MLP / 1D-CNN / GRU）
 - [ ] 后端推理服务与前后端联调
 - [ ] 对比实验、失败案例分析、报告与演示视频
+
+## 手势数据集
+
+训练数据位于 [`data/hagridv2_gestures/`](data/hagridv2_gestures/README.md)，是从
+**HaGRIDv2** 官方 `annotations_with_landmarks` 中抽取的四类平衡子集：
+
+| 项目标签 | 中文 | 使用的 HaGRIDv2 源标签 |
+|---|---|---|
+| `sword` | 剑指 | `peace`、`peace_inverted`、`two_up`、`two_up_inverted` |
+| `fist` | 握拳 | `fist` |
+| `palm` | 张掌 | `palm`、`stop`、`stop_inverted` |
+| `rock` | 结印 | `rock` |
+
+- **11200 条**：train 8000 / val 1600 / test 1600，每类在每个 split 内严格平衡；
+  使用 HaGRIDv2 官方的按受试者（`user_id`）划分，三个 split 无人员重叠。
+- 每条样本只有一帧 21×2 的 MediaPipe 关键点、标签、来源图片 ID 和匿名 `user_id`；
+  **不含原图、人脸或人口学元数据**。
+- 这是公开数据集的静态图像标注，**不是连续视频序列**；帧级训练、滑窗防抖和
+  序列增强建议见[数据卡片](data/hagridv2_gestures/README.md)。
+- 需要真实连续帧时，前端已提供 [CapturePanel](frontend/src/CapturePanel.tsx) 采集模式：
+  录制 21 点（x/y/z）关键点片段并导出 JSON；本数据集本身仍是 HaGRIDv2 静态帧。
+- 许可：HaGRID Public License（CC BY-SA 4.0 的变体），署名与引用见
+  [`NOTICE.md`](data/hagridv2_gestures/NOTICE.md)。本仓库不包含 HaGRIDv2 原始图片。
+- 重新生成：`python scripts/build_hagrid_gesture_dataset.py`（脚本会通过 HTTP Range
+  只读取需要的类别标注，不下载图片）。
 
 ## 目录结构
 
@@ -25,7 +51,11 @@ flyingsword/
 │   ├── public/models/        # MediaPipe 手部模型（本地）
 │   ├── scripts/copy-wasm.mjs # 安装时复制 MediaPipe wasm
 │   ├── src/App.tsx           # 摄像头 + 关键点 + 界面
+│   ├── src/CapturePanel.tsx  # 数据采集模式：录制/导出关键点片段
 │   └── src/game/FlyingSwordScene.tsx # 四象剑阵 / 物理 / 相机 / 特效
+├── data/
+│   └── hagridv2_gestures/    # HaGRIDv2 四类手势关键点子集、许可与数据卡片
+├── scripts/                  # 数据集构建脚本（build_hagrid_gesture_dataset.py）
 ├── backend/                  # 待建：FastAPI 推理服务与训练脚本
 ├── docs/                     # 待建：报告、图表
 └── README.md
@@ -43,6 +73,8 @@ npm run dev
 
 > 摄像头 API 要求 `localhost` 或 HTTPS；直接双击 `index.html` 不行。
 
+启动后可在页面下方的手势采集面板填写匿名编号、选择标签，录制并导出 21 点关键点片段。
+
 ## 技术栈
 
 | 层 | 选型 |
@@ -50,6 +82,7 @@ npm run dev
 | 前端 | Vite + React + TypeScript |
 | 3D 渲染 | Three.js + 后处理（UnrealBloom）+ BufferGeometryUtils |
 | 手部关键点 | MediaPipe Tasks Vision（HandLandmarker，本地 wasm + 模型） |
+| 手势数据 | HaGRIDv2 官方 21 点手部关键点标注（四类子集，见 `data/`） |
 | 后端（计划） | FastAPI + WebSocket |
 | 模型（计划） | PyTorch：MLP / 1D-CNN / GRU 对比 |
 
@@ -58,4 +91,5 @@ npm run dev
 - 摄像头画面只在浏览器本地处理，不上传；剑阵渲染也在浏览器本地完成。
 - `hand_landmarker.task` 为 MediaPipe 官方模型（Apache-2.0），来源见 `frontend/README.md`。
 - 剑阵算法与视觉参考/移植自 **TheSwordArray 原版及修改版**（MIT License），详见 `THIRD_PARTY_NOTICES.md`。
+- `data/hagridv2_gestures/` 是 HaGRIDv2 的衍生关键点子集，按 HaGRID Public License 发布，详见其 [数据卡片](data/hagridv2_gestures/README.md)、[NOTICE.md](data/hagridv2_gestures/NOTICE.md) 和 [许可原文](data/hagridv2_gestures/LICENSE_HaGRIDv2_en.pdf)。
 - 课程要求的 AI 工具使用说明、成员贡献与数据许可信息将在最终报告附录中补全。
