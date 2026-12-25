@@ -9,7 +9,11 @@ import { FilesetResolver, HandLandmarker } from "@mediapipe/tasks-vision";
 import "./App.css";
 import { FlyingSwordScene } from "./game/FlyingSwordScene";
 import { buildHandState } from "./game/gestureRules";
-import { connectGestureModel, type Connection } from "./game/gestureClient";
+import {
+  connectGestureModel,
+  type Connection,
+  type ModelId,
+} from "./game/gestureClient";
 import { CapturePanel, type CaptureHandle } from "./CapturePanel";
 import {
   EMPTY_HAND_STATE,
@@ -33,10 +37,10 @@ const FINGER_TIPS = new Set([4, 8, 12, 16, 20]);
 
 type Status = "idle" | "starting" | "running" | "error";
 const MIN_CONFIDENCE = 0.8;
-const MODEL_STATUS: Record<Connection, string> = {
-  connecting: "连接中 · 规则识别",
-  online: "MLP 已连接",
-  offline: "模型离线 · 规则识别",
+const MODEL_LABELS: Record<ModelId, string> = {
+  mlp: "MLP",
+  svm: "RBF-SVM",
+  cnn: "1D-CNN",
 };
 
 const GESTURE_LABELS: Record<Gesture, string> = {
@@ -115,7 +119,7 @@ export default function App() {
   const [fps, setFps] = useState(0);
   const [hasHand, setHasHand] = useState(false);
   const [gesture, setGesture] = useState<Gesture>("unknown");
-  const [useModel, setUseModel] = useState(true);
+  const [model, setModel] = useState<ModelId | "rules">("mlp");
   const [connection, setConnection] = useState<Connection>("connecting");
   const [confidence, setConfidence] = useState<number | null>(null);
   const [pipPos, setPipPos] = useState<{ x: number; y: number } | null>(null);
@@ -166,18 +170,22 @@ export default function App() {
 
   const running = status === "running";
   useEffect(() => {
-    if (!running || !useModel) return;
-    const client = connectGestureModel((next) => {
-      setConnection(next);
-      resetGesture();
-    }, applyGesture);
+    if (!running || model === "rules") return;
+    const client = connectGestureModel(
+      model,
+      (next) => {
+        setConnection(next);
+        resetGesture();
+      },
+      applyGesture,
+    );
     clientRef.current = client;
     return () => {
       client.close();
       clientRef.current = null;
       resetGesture();
     };
-  }, [running, useModel, resetGesture, applyGesture]);
+  }, [running, model, resetGesture, applyGesture]);
 
   const stop = useCallback(() => {
     captureRef.current?.finish();
@@ -561,14 +569,19 @@ export default function App() {
             <select
               className="recognition-mode"
               aria-label="识别模式"
-              value={useModel ? "mlp" : "rules"}
-              onChange={(event) => setUseModel(event.target.value === "mlp")}
+              value={model}
+              onChange={(event) => setModel(event.target.value as ModelId | "rules")}
             >
-              <option value="mlp">MLP 模型</option>
+              <option value="mlp">MLP</option>
+              <option value="svm">RBF-SVM</option>
+              <option value="cnn">1D-CNN</option>
               <option value="rules">本地规则</option>
             </select>
             <span className={`badge ${running ? "badge-on" : ""}`}>
-              {running && useModel ? MODEL_STATUS[connection] :
+              {running && model !== "rules" ?
+                connection === "online" ? `${MODEL_LABELS[model]} 已连接` :
+                  connection === "offline" ? `${MODEL_LABELS[model]} 离线 · 规则识别` :
+                    `${MODEL_LABELS[model]} 连接中` :
                 running ? "规则识别" : status === "starting" ? "启动中" : "未启动"}
             </span>
             <span className="badge">FPS {running ? fps : 0}</span>
@@ -601,7 +614,7 @@ export default function App() {
 
         <p className="footnote">
           剑指、握拳、张掌、结印分别对应游龙、护盾、莲花、大庚。保持手势 0.25 秒切阵。
-          {useModel && "MLP 置信度低于 80% 时保持当前剑阵。"}
+          {model !== "rules" && "模型置信度低于 80% 时保持当前剑阵。"}
         </p>
       </main>
     </div>
