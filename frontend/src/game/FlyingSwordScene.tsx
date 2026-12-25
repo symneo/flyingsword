@@ -8,10 +8,8 @@ import * as THREE from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { createLotusHalo } from "./lotusHalo";
 import {
-  fitSwordToSwarm,
   makeSwordGeometry,
   makeSwordMaterial,
 } from "./swordAppearance";
@@ -184,19 +182,7 @@ export function FlyingSwordScene({
     scene.add(particles);
 
     // ---------- 青金飞剑（新剑体 + Shader） ----------
-    const swordFront = makeSwordGeometry();
-    const swordBack = swordFront.clone().scale(1, 1, -1);
-    const mergedSword = mergeGeometries([swordFront, swordBack]);
-    let swordGeometry: THREE.BufferGeometry;
-    if (mergedSword) {
-      swordFront.dispose();
-      swordBack.dispose();
-      swordGeometry = mergedSword;
-    } else {
-      swordBack.dispose();
-      swordGeometry = swordFront;
-    }
-    swordGeometry.applyMatrix4(fitSwordToSwarm(swordGeometry));
+    const swordGeometry = makeSwordGeometry();
     const swordMaterial = makeSwordMaterial();
     const swords = new THREE.InstancedMesh(
       swordGeometry,
@@ -293,14 +279,15 @@ export function FlyingSwordScene({
           tier.depth + 0.22 * variation,
         );
         lotusPose.rotation.set(
-          0,
+          -Math.PI / 2,
           0,
           angle - Math.PI / 2 + variation * 0.035,
+          "ZXY",
         );
         lotusPose.scale.set(
           tier.width * (1 + 0.12 * variation),
-          tier.length * (1 + 0.22 * variation),
           1,
+          tier.length * (1 + 0.22 * variation),
         );
         lotusPose.updateMatrix();
         mesh.setMatrixAt(i, lotusPose.matrix);
